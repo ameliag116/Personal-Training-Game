@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/vuetify@3.x/dist/vuetify.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.x/css/materialdesignicons.min.css" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@3.x/dist/vuetify.min.js"></script>
+<script src="app.js" defer></script>
+<style>
+    .bg {
+        background-image:url("personaltrainer.webp");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        min-height: 100vh;
+    }
+    .main-area {
+        position: relative;
+        min-height: 100vh;
+    }
+    .ref-btn {
+        position: absolute;
+        top: 300px;
+        left: 80px;
+        z-index: 10;
+    }
+    .game-btn {
+        position: absolute;
+        top: 140px;
+        left: 405px;
+        z-index: 10;
+    }
+    .info-card {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+    }
+</style>
+</head>
+
+<body>
+<div id= "app">
+    <v-app class="bg">
+        <v-main class="main-area">
+
+            <div class="ref-btn">
+                <v-btn color="primary" @click="toggleOpenCloseReferenceCard">Reference Card</v-btn>
+            </div>
+
+              <v-card v-if="showReferenceCard" class="info-card" width="300">
+                <v-card-title>Reference Card</v-card-title>
+                <v-list>
+                    <v-list-item v-for="item in subjects" :key="item.clientName">
+                        <v-list-item-title>
+                            {{item.clientName}}
+                        </v-list-item-title>
+
+                        <v-list-item-subtitle>
+                            {{item.firstUserAction}} {{item.secondUserAction}} {{item.thirdUserAction}}
+                        </v-list-item-subtitle>
+                    </v-list-item>
+                </v-list>
+            </v-card>
+
+            <v-sheet v-for="subject in subjects" :key="subject.clientName">
+                <v-btn 
+                color="secondary"
+                :style="{ position: 'absolute', top: subject.buttonY, left: subject.buttonX }"
+                @click="toggleOpenCloseGameplayCard(subject)">
+            {{ subject.clientName }}
+            </v-btn>
+
+            <v-card 
+                v-if="subject.showGameplayCard.value" 
+                class="info-card" 
+                width="350"
+                :style="{top: subject.cardY, left: subject.cardX, transform: 'translate(-50%, -50%)'}">
+                <v-card-title>Training Game - {{ subject.clientName }} </v-card-title>
+                
+                <v-card-actions>
+                    <v-btn @click="recordUserAction(subject, 'Stretch')">Stretch</v-btn>
+                    <v-btn @click="recordUserAction(subject, 'Run')">Run</v-btn>
+                    <v-btn @click="recordUserAction(subject, 'Squat')">Squat</v-btn>
+                </v-card-actions>
+
+                <v-card-text class="mb-2">
+                    Your choices:
+                    {{ subject.userAction1 || '?'}} 
+                    {{ subject.userAction2 || '?'}} 
+                    {{ subject.userAction3 || '?'}}
+                </v-card-text>
+
+                <v-card-actions>
+                    <v-btn @click="validateResult(subject)"> Validate Result</v-btn>
+                </v-card-actions>
+
+                <v-card-text class="mt-2">
+                    {{ subject.result.value }}
+                </v-card-text>
+            </v-card>
+            </v-sheet>
+        </v-main>
+    </v-app>
+</div>
+</body>
+</html>
